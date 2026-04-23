@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ERP Thays-Postres</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+  <link rel="stylesheet" href="assets/style/css.css">
+<link rel="stylesheet" href="assets/style/et2_additions.css">
+
+
+</head>
+<body>
+
+<!-- =================== HAMBURGER =================== -->
+<button id="hamburger" aria-label="Menú">
+  <span></span><span></span><span></span>
+</button>
+<div id="overlay"></div>
+
+<!-- =================== SIDEBAR =================== -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">ERP</div>
+    <span class="logo-text">Thays Postres</span>
+  </div>
+  <div class="sidebar-scroll" id="menu-container"></div>
+  <div class="sidebar-footer">
+    <div class="footer-avatar">AD</div>
+    <div class="footer-text">
+      <div class="footer-name">Administrador</div>
+      <div class="footer-role">Super Admin</div>
+    </div>
+    <button id="toggle-btn" title="Colapsar">◁</button>
+  </div>
+
+  <!-- Switch de tema oscuro/claro -->
+  <div class="theme-switch-wrap" title="Cambiar tema">
+    <div class="ts-icon"><i class="fas fa-moon"></i></div>
+    <label class="theme-switch">
+      <input type="checkbox" id="themeSwitch">
+      <span class="slider"></span>
+    </label>
+    <span class="ts-text" id="themeSwitchLabel">Oscuro</span>
+  </div>
+</nav>
+
+<!-- =================== MAIN CONTENT =================== -->
+<div id="main-content">
+  <div id="page-panel">
+    <div class="welcome-panel">
+      <div class="welcome-icon"><i class="fas fa-layer-group"></i></div>
+      <div class="welcome-title">Selecciona un módulo</div>
+      <div class="welcome-sub">Usa el menú lateral para navegar entre los módulos del sistema</div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== MODAL GENÉRICO (LST + CAT edición simple) =================== -->
+<div class="modal-overlay" id="formModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalTitle">Nuevo Registro</h3>
+      <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="formInputs"></div>
+    <div class="modal-foot" id="modalFooter"></div>
+  </div>
+</div>
+
+<!-- =================== MODAL MAESTRO PRODUCTOS =================== -->
+<div class="modal-overlay-xl" id="formModalProducto">
+  <div class="modal-box-xl">
+    <div class="modal-head" style="padding:20px 24px; border-bottom:1px solid var(--card-border); display:flex; align-items:center; justify-content:space-between;">
+      <h3 style="font-size:15px; font-weight:600; color:var(--text-primary); display:flex; align-items:center; gap:10px;">
+        <i class="fas fa-cookie-bite" style="color:var(--accent);"></i> Maestro de Productos y Variantes
+      </h3>
+      <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <!-- Sección 1: Datos base -->
+    <div class="modal-section">
+      <div class="modal-section-title" data-step="1">Datos Base del Producto</div>
+      <div class="form-grid-2">
+        <div class="field-group full">
+          <label class="field-label">Nombre del Producto</label>
+          <input type="text" class="field-input" id="nombre_bp" placeholder="Ej. Pastel de Chocolate" oninput="validarCamposBase()">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Categoría</label>
+          <select class="field-input" id="id_categoria" onchange="validarCamposBase()"><option value="">Seleccione...</option></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Sabor</label>
+          <select class="field-input" id="id_sabor" onchange="validarCamposBase()"><option value="">Seleccione...</option></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">¿Activo?</label>
+          <select class="field-input" id="activo_bp">
+            <option value="1">Sí</option>
+            <option value="0">No</option>
+          </select>
+        </div>
+      </div>
+      <div id="container-btn-variante" class="hidden" style="margin-top:16px;">
+        <button class="btn-add" onclick="activarSeccionVariantes()">
+          <i class="fas fa-plus"></i> Agregar Variantes
+        </button>
+      </div>
+    </div>
+
+    <!-- Sección 2: Variantes -->
+    <div class="modal-section hidden" id="section-variantes">
+      <div class="modal-section-title" data-step="2">Variantes del Producto</div>
+      <div class="form-grid-4">
+        <div class="field-group">
+          <label class="field-label">Presentación</label>
+          <select class="field-input" id="id_presentacion"><option value="">Seleccione...</option></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Vida Útil (días)</label>
+          <input type="number" class="field-input" id="vida_util" min="0" max="365" placeholder="0">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Imagen</label>
+          <input type="file" class="field-input" id="input_foto_variante" accept="image/*" onchange="convertirImagenABase64()" style="height:auto; padding:7px 12px;">
+        </div>
+        <div class="field-group" style="justify-content:flex-end;">
+          <button class="btn-add" onclick="agregarVarianteALista()" style="width:100%;">
+            <i class="fas fa-plus-circle"></i> Añadir
+          </button>
+        </div>
+      </div>
+      <div class="tbl-wrap" style="margin-top:16px;">
+        <table class="mini-tbl">
+          <thead><tr>
+            <th>Presentación</th><th>Vida Útil</th><th>Imagen</th><th>Acción</th>
+          </tr></thead>
+          <tbody id="lista-variantes-body">
+            <tr><td colspan="4" class="mini-tbl-empty">Sin variantes agregadas</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="modal-foot">
+      <button class="btn-modal btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-modal btn-save" id="btnFinalizar" onclick="guardarTodoMaestro()" disabled>
+        <i class="fas fa-check-circle"></i> Guardar Producto Completo
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- =================== MODAL MAESTRO RECETA =================== -->
+<div class="modal-overlay-xl" id="formModalReceta">
+  <div class="modal-box-xl">
+    <div class="modal-head" style="padding:20px 24px; border-bottom:1px solid var(--card-border); display:flex; align-items:center; justify-content:space-between;">
+      <h3 style="font-size:15px; font-weight:600; color:var(--text-primary); display:flex; align-items:center; gap:10px;">
+        <i class="fas fa-book-open" style="color:var(--accent);"></i> Configuración de Receta
+      </h3>
+      <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <!-- Sección 1: Datos receta -->
+    <div class="modal-section">
+      <div class="modal-section-title" data-step="1">Datos de la Receta</div>
+      <div class="form-grid-3">
+        <div class="field-group">
+          <label class="field-label">Producto</label>
+          <select class="field-input" id="receta_id_bp" onchange="filtrarVariantesPorBP(); validarBaseReceta()"><option value="">Seleccione...</option></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Variante</label>
+          <select class="field-input" id="receta_id_variante" onchange="validarBaseReceta()"><option value="">Seleccione producto...</option></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Porciones</label>
+          <input type="number" class="field-input" id="receta_porciones" min="1" value="1" oninput="validarBaseReceta()">
+        </div>
+        <div class="field-group">
+          <label class="field-label">¿Activo?</label>
+          <select class="field-input" id="receta_activo">
+            <option value="1">Sí</option>
+            <option value="0">No</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Costo Total (calculado)</label>
+          <input type="text" class="field-input" id="receta_costo_total" readonly value="$0.00">
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 2: Ingredientes -->
+    <div class="modal-section hidden" id="section-relacionReceta">
+      <div class="modal-section-title" data-step="2">Ingredientes de la Receta</div>
+      <div class="search-box" style="margin-bottom:12px; width:100%;">
+        <i class="fas fa-search"></i>
+        <input type="text" id="buscador-mp" placeholder="Buscar materia prima..." oninput="filtrarMP()">
+      </div>
+      <div id="tabla-mp-container" class="mp-selector"></div>
+      <div class="tbl-wrap" style="margin-top:16px;">
+        <table class="mini-tbl">
+          <thead><tr>
+            <th>Ingrediente</th><th>Cantidad</th><th>Unidad</th><th>Costo</th><th>Acción</th>
+          </tr></thead>
+          <tbody id="ingredientes-body">
+            <tr><td colspan="5" class="mini-tbl-empty">Sin ingredientes configurados</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="modal-foot">
+      <button class="btn-modal btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-modal btn-save" id="btnFinalizarReceta" onclick="guardarRecetaCompleta()" disabled>
+        <i class="fas fa-check-circle"></i> Guardar Receta
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- =================== SUBMODAL CANTIDAD MP =================== -->
+<div class="submodal-overlay" id="modalCantidadMP">
+  <div class="submodal-box">
+    <div class="modal-head" style="padding:16px 20px; border-bottom:1px solid var(--card-border); display:flex; align-items:center; justify-content:space-between;">
+      <h3 style="font-size:14px; font-weight:600; color:var(--text-primary);" id="mp_nombre_label">Configurar Ingrediente</h3>
+      <button class="modal-close" onclick="cerrarModalCantidad()"><i class="fas fa-times"></i></button>
+    </div>
+    <div style="padding:20px;">
+      <input type="hidden" id="mp_id">
+      <div class="form-grid-2" style="gap:14px;">
+        <div class="field-group">
+          <label class="field-label">Unidad</label>
+          <select class="field-input" id="mp_unidad"><option value="">Seleccione...</option></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Cantidad</label>
+          <input type="number" class="field-input" id="mp_cantidad" step="0.001" min="0" placeholder="0.00">
+        </div>
+        <div class="field-group full">
+          <label class="field-label">Instrucciones (opcional)</label>
+          <textarea class="field-input" id="mp_instrucciones" rows="3" placeholder="Instrucciones de preparación..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot" style="padding:12px 20px;">
+      <button class="btn-modal btn-cancel" onclick="cerrarModalCantidad()">Cancelar</button>
+      <button class="btn-modal btn-save" onclick="confirmarIngrediente()">
+        <i class="fas fa-check"></i> Confirmar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- =================== SETUP WIZARD (configuración inicial) =================== -->
+<div class="modal-overlay-xl" id="formModalWizard"></div>
+
+<!-- =================== LOADER =================== -->
+<div id="globalLoader">
+  <div class="loader-box">
+    <div class="spinner"></div>
+    <div class="loader-text" id="loaderText">Cargando...</div>
+  </div>
+</div>
+
+<!-- =================== TOAST =================== -->
+<div id="toast-container"></div>
+
+<!-- =================== SCRIPTS (orden crítico) =================== -->
+<!-- 1. Configs (solo datos, sin lógica) -->
+<script src="assets/script/config/menu_data.js"></script>
+<script src="assets/script/config/cfg_tables.js"></script>
+<!-- 2. Estado global -->
+<script src="assets/script/core/state.js"></script>
+<!-- 3. Theme manager (aplica tema guardado ANTES del primer render) -->
+<script src="assets/script/core/theme_manager.js"></script>
+<!-- 4. Feedback UI (loader/toast) -->
+<script src="assets/script/ui/ui_feedback.js"></script>
+<!-- 5. Utilidades -->
+<script src="assets/script/utils/helpers.js"></script>
+<script src="assets/script/utils/table_engine.js"></script>
+<!-- 6. Motor modal -->
+<script src="assets/script/ui/modal_engine.js"></script>
+<!-- 7. CRUD universal -->
+<script src="assets/script/core/crud.js"></script>
+<!-- 8. Módulos -->
+<script src="modules/master_lists.js"></script>
+<script src="modules/catalogos_operacion.js"></script>
+<script src="modules/perfil_negocio.js"></script>
+<script src="modules/setup_wizard.js"></script>
+<!-- ET2: Módulo Compras y Gastos -->
+<script src="modules/compras_gastos.js"></script>
+<script src="modules/produccion.js"></script>
+<!-- 9. Router (depende de que los módulos estén definidos) -->
+<script src="assets/script/core/router.js"></script>
+<!-- 10. Menú (depende de navigateTo del router) -->
+<script src="assets/script/ui/menu_renderer.js"></script>
+<!-- 11. Boot guard (valida CFG_PERFIL + CFG_DATOS_NEGOCIO) -->
+<script src="assets/script/core/boot_guard.js"></script>
+<!-- 12. Boot (arranca todo, va último) -->
+<script src="assets/script/core/app_boot.js"></script>
+
+</body>
+</html>
